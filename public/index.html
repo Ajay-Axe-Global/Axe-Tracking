@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axe-Tracking</title>
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- ─── header ───────────────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">Axe-Tracking<small>Terminal ETA reconciliation</small></div>
+    <nav class="tabs">
+      <button class="nav active" data-tab="dashboard">Dashboard</button>
+      <button class="nav" data-tab="results">Results</button>
+      <button class="nav" data-tab="email">Email</button>
+      <button class="nav" data-tab="runs">Run history</button>
+    </nav>
+    <div class="job-area">
+      <div id="job" class="job idle">No job running</div>
+      <button id="btn-stop" class="stop" hidden>Stop job</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ─── Dashboard ────────────────────────────────────────────────────── -->
+    <section id="tab-dashboard" class="page">
+      <div class="page-head">
+        <div><h1>Dashboard</h1><p class="sub">Run the terminals once in the morning, then run each client.</p></div>
+      </div>
+
+      <div class="panel terminals">
+        <div class="t-info">
+          <div class="label">Step 1</div>
+          <h2>Terminal master data</h2>
+          <p id="master" class="muted">Loading...</p>
+          <div id="master-sources" class="sources"></div>
+        </div>
+        <div class="t-action">
+          <button id="btn-terminals" class="primary big" data-job="1">Run terminals</button>
+          <span class="hint">Tick the terminals to run. They run one at a time, in order. Shared by all clients.</span>
+        </div>
+      </div>
+
+      <div id="profile-banner" class="notice" hidden>
+        <div><b id="profile-title"></b><span id="profile-note" class="muted"></span></div>
+        <button id="btn-profile" class="primary" data-job="1">Set up profile</button>
+      </div>
+
+      <div class="block-head">
+        <div><div class="label">Step 2</div><h2>Clients</h2></div>
+        <label class="check"><input type="checkbox" id="mail-only"> Skip the portal: use an export mail already received</label>
+      </div>
+      <div id="clients" class="client-grid"></div>
+    </section>
+
+    <!-- ─── Results ──────────────────────────────────────────────────────── -->
+    <section id="tab-results" class="page" hidden>
+      <div class="page-head">
+        <div><h1 id="results-title">Results</h1><p class="sub">Latest comparison per client. Everything except NO_DEVIATION needs a person.</p></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <select id="client-filter"></select>
+          <input id="search" type="search" placeholder="Search shipment, vessel, container">
+          <label class="check"><input type="checkbox" id="review-only"> Needs review only</label>
+          <span class="spacer"></span>
+          <label class="check" title="Fill everything in the portal but do not click Save and do not send the message">
+            <input type="checkbox" id="notify-dry" checked> Test only (do not send)</label>
+          <button id="btn-notify" class="primary" data-job="1" disabled>Update portal</button>
+        </div>
+        <div id="counts" class="chips"></div>
+        <div class="table-wrap">
+          <table class="grid">
+            <thead><tr>
+              <th class="pick"><input type="checkbox" id="pick-all" title="Select all rows that can be posted"></th>
+              <th>Client</th><th>Shipment</th><th>Container</th><th>Vessel</th><th>Terminal</th>
+              <th>Client ETA</th><th>Terminal ETA</th><th>Terminal ETD</th><th class="num">Dev.</th><th>Outcome</th>
+              <th>Match</th><th>Note</th><th>Portal update</th><th>Workflow</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Email ────────────────────────────────────────────────────────── -->
+    <section id="tab-email" class="page page-email" hidden>
+      <div class="mail-bar">
+        <h1>Email</h1>
+        <form class="search" id="mail-search">
+          <input id="mail-q" type="search" placeholder="Search mail, e.g. from:kuhlman newer_than:2d">
+          <button type="submit">Search</button>
+        </form>
+        <button id="mail-refresh">Refresh</button>
+        <span class="spacer"></span>
+        <form class="connect" action="/gmail/login" method="get">
+          <input name="email" type="email" placeholder="account email (optional)"
+                 title="Type the address to skip Google's account chooser">
+          <button class="primary" type="submit">Connect email</button>
+        </form>
+      </div>
+      <div class="mail-grid">
+        <aside class="mail-side">
+          <div class="section-title">Accounts</div>
+          <div id="mail-accounts"><div class="loading">Loading...</div></div>
+          <div class="section-title">Folders</div>
+          <div id="mail-labels"></div>
+        </aside>
+        <section class="mail-list">
+          <div class="list-head"><span id="mail-title">Inbox</span><span id="mail-count"></span></div>
+          <div id="mail-messages"></div>
+        </section>
+        <section class="reader" id="mail-reader"><div class="empty">Select a message to read it.</div></section>
+      </div>
+    </section>
+
+    <!-- ─── Run history ──────────────────────────────────────────────────── -->
+    <section id="tab-runs" class="page" hidden>
+      <div class="page-head"><div><h1>Run history</h1><p class="sub">Every terminal, client and comparison run.</p></div></div>
+      <div class="panel">
+        <h3>Current / last job log</h3>
+        <pre id="log" class="log">No job started yet.</pre>
+      </div>
+      <div class="panel">
+        <table class="grid">
+          <thead><tr><th>#</th><th>Type</th><th>Client</th><th>Day</th><th>Status</th><th>Message</th><th>Started</th><th>Finished</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+<!-- ─── authenticator code popup ─────────────────────────────────────────── -->
+<div id="mfa" class="modal-back" hidden>
+  <form class="modal" id="mfa-form" autocomplete="off">
+    <div class="label" id="mfa-source">Authenticator code</div>
+    <h2 id="mfa-title">Enter the authenticator code</h2>
+    <p class="sub" id="mfa-prompt"></p>
+    <input id="mfa-code" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="6-digit code" required>
+    <div id="mfa-error" class="mfa-error"></div>
+    <div class="modal-actions">
+      <button type="button" id="mfa-browser">I entered it in the browser</button>
+      <button type="submit" class="primary">Submit code</button>
+    </div>
+    <div class="hint">The run waits up to 5 minutes for the code.</div>
+  </form>
+</div>
+
+<script src="/public/app.js"></script>
+<script src="/public/email.js"></script>
+</body>
+</html>

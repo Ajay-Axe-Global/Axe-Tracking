@@ -1,0 +1,21 @@
+# Secrets: never commit
+.env
+.flask_secret
+Gmail/client_secret.json
+Gmail/tokens/
+
+# Browser profiles and sessions (logins, cookies)
+profiles/
+
+# Runtime data
+database/*.db
+database/*.db-wal
+database/*.db-shm
+data/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

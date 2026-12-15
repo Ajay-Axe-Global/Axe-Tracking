@@ -1,0 +1,9 @@
+# Axe-Tracking
+scrapling[fetchers]==0.4.15     # RWG / APM stealth browser (then run: scrapling install)
+playwright==1.62.0              # ECT and client portals   (then run: playwright install chromium)
+openpyxl                        # RWG and client Excel files
+flask                           # UI + API
+requests                        # export download link
+google-api-python-client        # Gmail listener
+google-auth
+google-auth-oauthlib
