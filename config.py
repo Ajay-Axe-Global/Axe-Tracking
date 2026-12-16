@@ -21,7 +21,10 @@ PROFILE_ECT    = os.path.join(PROFILES_DIR, "chrome_profile_ect")
 PROFILE_RWG    = os.path.join(PROFILES_DIR, "chrome_user_data_rwg")
 # APM: the same browser profile apm2.py uses. APM trusts it as a known device,
 # so no emailed login code is asked. Do not run apm2.py and the project at the same time.
-PROFILE_APM    = os.path.join(os.path.dirname(ROOT), "chrome_profile_apm2_new")
+# Dev PC: the prototype folder next to the project. Beta: profiles\ inside the project.
+_APM_PROTOTYPE = os.path.join(os.path.dirname(ROOT), "chrome_profile_apm2_new")
+PROFILE_APM    = (_APM_PROTOTYPE if os.path.isdir(_APM_PROTOTYPE)
+                  else os.path.join(PROFILES_DIR, "chrome_profile_apm2_new"))
 RWG_SESSION    = os.path.join(PROFILES_DIR, "rwg_session.json")
 
 # ─── date window used by every portal filter ───────────────────────────────────

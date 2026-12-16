@@ -222,6 +222,56 @@ def _open_shipments(page):
     print("  Shipments page loaded.")
 
 
+# --- step 3b: search box ---------------------------------------------------
+# The portal saves the search text per account on its server. Anything typed in
+# the search box (by a person in their own browser, or by notify.py) shows up
+# here too, and the export then holds only those rows. Empty it before exporting.
+
+def _search_box(page):
+    box = page.get_by_role("textbox", name="Search")
+    if not _visible(box, 3000):
+        box = page.locator("input.el-input__inner[placeholder='Search']")
+    return box.first
+
+
+def _row_count(page):
+    try:
+        return page.locator("tbody tr").count()
+    except Exception:
+        return -1
+
+
+def _clear_search(page):
+    box = _search_box(page)
+    try:
+        box.wait_for(state="visible", timeout=10000)
+    except Exception:
+        print("  CHECK: search box not found, could not confirm it is empty.")
+        return
+    current = (box.input_value() or "").strip()
+    if not current:
+        print("  Search box: empty.")
+        return
+    before = _row_count(page)
+    print(f"  Search box had '{current}' ({before} rows shown). Clearing...")
+    box.click()
+    box.press("Control+a")
+    box.press("Delete")
+    box.fill("")
+    box.press("Enter")
+    # wait for the full list to come back
+    _settle(page)
+    for _ in range(20):
+        page.wait_for_timeout(500)
+        if _row_count(page) != before:
+            break
+    _settle(page)
+    left = (box.input_value() or "").strip()
+    if left:
+        raise RuntimeError(f"search box still shows '{left}' after clearing")
+    print(f"  Search box cleared, list reloaded ({_row_count(page)} rows shown).")
+
+
 # --- step 4: filters --------------------------------------------------------
 
 def _wrappers(page):
@@ -345,6 +395,7 @@ def _set_date(page, label, target):
 
 def _apply_filters(page, date_from, date_to):
     print("Setting filters...")
+    _clear_search(page)
     used = set()
     for label, wanted, values in FILTERS:
         _set_dropdown(page, label, wanted, values, used)
@@ -410,6 +461,7 @@ def run(date_from=None, date_to=None):
             _open_shipments(page)
             _apply_filters(page, date_from, date_to)
             _shot(page, "heumen_filters.png")
+            _clear_search(page)      # check again right before the export
             _export(page)
             _shot(page, "heumen_export.png")
             print("\nDONE. The export will arrive by e-mail in the connected inbox.")
