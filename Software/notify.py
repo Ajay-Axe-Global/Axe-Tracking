@@ -436,6 +436,14 @@ def notify_client(client, rows):
                     log(f"    FAILED: {e}  Screenshot: {shot}")
                     if INSPECT:
                         _inspector(page, f"error on {ref}")
+            # the portal remembers the search per account: leave it empty, or the
+            # next export (and the team's own browsers) show only the last shipment
+            try:
+                page.goto(shipments_url, wait_until="domcontentloaded")
+                page.wait_for_timeout(2000)
+                mod._clear_search(page)
+            except Exception as e:
+                log(f"  CHECK: could not empty the search box: {e}")
             if INSPECT:
                 _inspector(page, "finished")
         finally:
